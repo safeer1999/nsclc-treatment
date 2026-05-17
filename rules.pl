@@ -313,6 +313,13 @@ treatment_plan(upstage_to_nscl8_or_nscl13_n2_n3_nodes) :-
     in_stage1b_pathway,
     n_category(n2_or_n3).
 
+% Rule 6b-i: For N1 operable patients, neoadjuvant systemic therapy is a preferred option
+treatment_plan(neoadjuvant_systemic_therapy_then_surgery) :-
+    in_stage1b_pathway,
+    n_category(n1),
+    operability_status(operable),
+    safe_call(perioperative_systemic_therapy_evaluated(true)).
+
 % Rule 5: Operable with N0/N1 — surgical resection + nodal dissection
 treatment_plan(surgical_resection_with_lymph_node_dissection_after_perioperative_evaluation) :-
     in_stage1b_pathway,
@@ -340,20 +347,42 @@ treatment_plan(multidisciplinary_team_evaluation_required_stage1b_non_surgical) 
     operability_status(inoperable),
     \+ biopsy_confirmed(true).
 
-% Rule 6: SABR preferred when feasible
-treatment_plan(definitive_sabr_then_surveillance) :-
+% Rule 6b: Medically inoperable with N1 follows the mediastinal-biopsy pathway (NSCL-10)
+treatment_plan(definitive_concurrent_chemoradiation_nscl10) :-
+    in_stage1b_pathway,
+    n_category(n1),
+    operability_status(inoperable),
+    biopsy_confirmed(true).
+
+% Post-chemoradiation consolidation: choose durvalumab vs osimertinib based on EGFR driver status
+% Applies after definitive concurrent (or sequential) chemoradiation for N1/N2 disease
+treatment_plan(consolidation_durvalumab_after_chemoradiation) :-
     in_stage1b_pathway,
     n_category(N),
-    memberchk(N, [n0, n1]),
+    memberchk(N, [n1, n2_or_n3]),
+    safe_call(prior_treatment(definitive_concurrent_chemoradiation)),
+    safe_call(biomarker_egfr_tested(true)),
+    \+ safe_call(biomarker_egfr_exon19_or_l858r(true)).
+
+treatment_plan(consolidation_osimertinib_after_chemoradiation) :-
+    in_stage1b_pathway,
+    n_category(N),
+    memberchk(N, [n1, n2_or_n3]),
+    safe_call(prior_treatment(definitive_concurrent_chemoradiation)),
+    safe_call(biomarker_egfr_exon19_or_l858r(true)).
+
+% Rule 6: SABR preferred when feasible (applies to N0 non-surgical cases)
+treatment_plan(definitive_sabr_then_surveillance) :-
+    in_stage1b_pathway,
+    n_category(n0),
     operability_status(inoperable),
     biopsy_confirmed(true),
     \+ safe_call(sabr_feasible(false)).
 
-% Rule 6 fallback: if SABR not feasible -> definitive RT or concurrent chemoradiation
+% Rule 6 fallback: if SABR not feasible -> definitive RT or concurrent chemoradiation (applies to N0)
 treatment_plan(definitive_rt_or_concurrent_chemoradiation_then_surveillance) :-
     in_stage1b_pathway,
-    n_category(N),
-    memberchk(N, [n0, n1]),
+    n_category(n0),
     operability_status(inoperable),
     biopsy_confirmed(true),
     safe_call(sabr_feasible(false)).

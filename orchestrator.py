@@ -254,115 +254,15 @@ class PatientSession:
 
 
 # =============================================================================
-# INTERACTIVE MENU
+# NON-INTERACTIVE RUN MODE
 # =============================================================================
 
-MENU = """
-Select an action:
-  1  → Update tumor size
-  2  → Update lymph node status  (none / regional / extensive)
-  3  → Update metastasis status  (absent / present)
-  4  → Update performance status (ECOG 0-4)
-  5  → Update biopsy result      (not_done / confirmed_malignant / benign)
-  6  → Update prior treatment    (none / surgery / chemotherapy / radiation)
-  7  → Update treatment response (not_assessed / complete / partial / none)
-  8  → Show current summary
-  9  → Show session log
-  0  → Save & exit
-"""
-
-LYMPH_NODE_OPTIONS     = ["none", "regional", "extensive"]
-METASTASIS_OPTIONS     = ["absent", "present"]
-BIOPSY_OPTIONS         = ["not_done", "confirmed_malignant", "benign"]
-TREATMENT_OPTIONS      = ["none", "surgery", "chemotherapy", "radiation"]
-RESPONSE_OPTIONS       = ["not_assessed", "complete", "partial", "none"]
-
-
-def get_choice(prompt: str, valid: list) -> str:
-    while True:
-        val = input(f"{prompt} {valid}: ").strip().lower()
-        if val in valid:
-            return val
-        print(f"  Invalid. Choose from: {valid}")
-
-
-def get_float(prompt: str) -> float:
-    while True:
-        try:
-            return float(input(f"{prompt}: ").strip())
-        except ValueError:
-            print("  Enter a valid number (e.g. 3.5)")
-
-
-def get_int(prompt: str, lo: int, hi: int) -> int:
-    while True:
-        try:
-            v = int(input(f"{prompt} ({lo}-{hi}): ").strip())
-            if lo <= v <= hi:
-                return v
-        except ValueError:
-            pass
-        print(f"  Enter an integer between {lo} and {hi}")
-
-
-def run_interactive(session: PatientSession):
+def run_session(session: PatientSession):
     print("\n=== Cancer Staging & Treatment System ===")
     print(f"Patient file : {session.patient_file}")
     print(f"Session start stage: {session.stage_at_session_start.upper()}")
     session.print_summary()
-
-    while True:
-        print(MENU)
-        choice = input("Choice: ").strip()
-
-        if choice == "1":
-            size = get_float("New tumor size (cm)")
-            session.update_tumor_size(size)
-
-        elif choice == "2":
-            status = get_choice("Lymph node status", LYMPH_NODE_OPTIONS)
-            session.update_lymph_node_status(status)
-
-        elif choice == "3":
-            status = get_choice("Metastasis status", METASTASIS_OPTIONS)
-            session.update_metastasis(status)
-
-        elif choice == "4":
-            ecog = get_int("ECOG performance status", 0, 4)
-            session.update_performance_status(ecog)
-
-        elif choice == "5":
-            result = get_choice("Biopsy result", BIOPSY_OPTIONS)
-            session.update_biopsy_result(result)
-
-        elif choice == "6":
-            treatment = get_choice("Prior treatment", TREATMENT_OPTIONS)
-            session.update_prior_treatment(treatment)
-
-        elif choice == "7":
-            response = get_choice("Treatment response", RESPONSE_OPTIONS)
-            session.update_treatment_response(response)
-
-        elif choice == "8":
-            session.print_summary()
-
-        elif choice == "9":
-            session.print_session_log()
-
-        elif choice == "0":
-            session.print_session_log()
-            session.save()
-            print("Session ended. Goodbye.")
-            break
-
-        else:
-            print("  Unknown option.")
-
-        # After every update, show the current stage and plan
-        if choice in {"1", "2", "3", "4", "5", "6", "7"}:
-            stage = session.get_stage()
-            plan  = session.get_plan()
-            print(f"\n  → Stage: {stage.upper()}  |  Plan: {plan}\n")
+    print("[INFO] Interactive updates are disabled for now; edit the patient file directly.")
 
 
 # =============================================================================
@@ -379,7 +279,7 @@ def main():
     args = parser.parse_args()
 
     session = PatientSession(patient_file=args.patient)
-    run_interactive(session)
+    run_session(session)
 
 
 if __name__ == "__main__":
