@@ -70,3 +70,8 @@ Files of interest
 - `patients/` — patient fact files (one `.pl` per patient)
 
 
+Lessons Learned
+-----------------
+- Learned how to convert treatment guidelines into a logic program.
+- How to address what path to follow in what scenarios.
+- There are default rules and if there are exceptions how to alter the treatment pathways.
